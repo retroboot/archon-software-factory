@@ -88,6 +88,8 @@ Say in `notes` what you kept from the draft, what you took from each review on w
 
 When the draft ended `ask` or `stop` and there are no reviews, it found a decision or a blocker before review: check it, and end the same way when it holds.
 
+The test check holds the change's tests to the test policy: the pack's default at `$PACK_DIR/policy/tests.md`, and the project's own at `$INPUTS.test_policy` when one is named there. Plan only proofs it keeps: a test that guards nothing another planned test does not already guard is sent back after the build and costs a round. This holds for a test a reviewer asks for too.
+
 Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours to make and when it is an ask, what we expect in one, and what happens after.
 
 End in one of four outcomes:
