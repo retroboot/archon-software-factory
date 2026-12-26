@@ -64,6 +64,30 @@ Say in `disappears` what the change removes or makes unnecessary: a branch, a gu
 
 Name in `not_doing` what the change leaves alone: the things next to the item a builder or a check would be tempted to fix in the same change, such as another path with the same gap, a case the item does not name, or a cleanup on the way. The builder leaves them, and a check reports them as noticed.
 
+## When a reviewed draft is in hand
+
+A draft plan of this item and two reviews of it may be below. Each reads `none` when there is none; when the draft is `none`, skip this section and plan the item yourself as above.
+
+The draft:
+
+$INPUTS.draft
+
+First review:
+
+$INPUTS.review_a
+
+Second review:
+
+$INPUTS.review_b
+
+The draft was written from these instructions. The reviewers, working on other models, checked its claims against the code and proposed gaps, improvements and alternatives. This plan is now yours: you answer for what gets built from it, and it should leave nothing for the checks to find.
+
+The draft and the reviews are evidence, not a frame. Decide the approach yourself from the code: keep the draft's shape only when it is the best one, take a reviewer's alternative or your own when it is better, and rewrite the plan from scratch when that is what it takes. Use what the reviewers verified, with its evidence, instead of reading it again; check yourself what they left unverified, where they disagree, and anything your approach depends on. A finding without evidence is an opinion. Restraint still holds: the smallest shape that does everything the item asks, and nothing it did not ask for, however good a suggestion is.
+
+Say in `notes` what you kept from the draft, what you took from each review on what evidence, and what you rejected and why.
+
+When the draft ended `ask` or `stop` and there are no reviews, it found a decision or a blocker before review: check it, and end the same way when it holds.
+
 Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours to make and when it is an ask, what we expect in one, and what happens after.
 
 End in one of four outcomes:

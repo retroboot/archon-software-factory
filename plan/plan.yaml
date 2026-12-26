@@ -29,6 +29,10 @@ inputs:
     default: "Nothing."
     description: What the build, check or host run that sent this item back to planning ended with, as its result, when it did so by itself or an operator answered `replan` on its ask; or the work-left check's result, when a change of the item landed and its issue still holds work for it.
 
+  complexity:
+    result_of: complexity
+    description: What the complexity judgment at triage recorded about the item (plain, ordinary or involved). Null when it has not completed. A plain item is planned in one pass; any other gets a draft that two reviewers check first.
+
 # The engine defines the `asks` property, adds it to the plan node's output and opens what a
 # completed run leaves there on the item. So the node below does not declare it.
 # A plan that ends `stop` shows the item as stopped in attention, with `stop` as the reason.
@@ -39,16 +43,21 @@ returns: { node: plan, outcome: outcome, asks: asks, ends: [dropped], summary: s
 display:
   label: Plan
   short: Plans how to build it
-  blurb: Works out how to build the item and writes the plan down.
+  blurb: Works out how to build the item and writes the plan down. A plain item is planned in one pass; any other gets a draft that two reviewers on other models check before the plan is written.
   outcomes:
     ask: { label: asked you, story: Plan asked you before writing the approach }
     planned: { label: planned, story: Plan wrote the approach }
     stop: { label: Stopped at planning, story: Plan stopped it }
     dropped: { label: dropped by you, story: Your answer on the plan's ask dropped the item }
   phases:
+    - label: Draft and review
+      cards:
+        - { title: Decide how, text: Plans a plain item in one pass and gives any other a reviewed draft, icon: git-branch, kind: script, covers: [route] }
+        - { title: Draft, text: Writes a draft plan, icon: clipboard-list, kind: agent, covers: [draft] }
+        - { title: Review, text: Two reviewers on other models check the draft against the code and improve it, icon: search, kind: agent, covers: [review_a, review_b] }
     - label: Plan
       cards:
-        - { title: Plan, text: Works out how to build the item and writes the plan down, icon: clipboard-list, kind: agent, covers: [plan] }
+        - { title: Plan, text: "Writes the plan, owning the draft and its reviews when there are any", icon: clipboard-list, kind: agent, covers: [plan] }
     - label: Say why
       cards:
         - { title: Say why, text: "When you dropped the item, says on its issue what was decided and why", icon: message-square, kind: agent, covers: [say__explain] }
@@ -56,9 +65,15 @@ display:
 nodes:
   - id: plan
     display: { label: Writes the plan }
+    depends_on: [route, draft, review_a, review_b]
+    trigger_rule: none_failed_min_one_success
+    with:
+      draft: { from: $draft.output, if_skipped: none }
+      review_a: { from: $review_a.output, if_skipped: none }
+      review_b: { from: $review_b.output, if_skipped: none }
     command: plan
     mutates_checkout: false
-    output_format:
+    output_format: &plan_output
       type: object
       additionalProperties: false
       properties:
@@ -104,6 +119,117 @@ nodes:
         notes: { type: string, description: 'Anything worth saying that has no field here: caveats, doubts, things noticed.' }
         for_next: { type: string, description: 'Anything the engineer who builds this needs from you that has no field here. Write it to them.' }
       required: [outcome, options, recommend, why, plan, proves, reaches, carried_by, owners, disappears, not_doing, stop, notes, for_next]
+
+  # How deep planning goes. A plain item, or one an operator already answered on, is planned in
+  # one pass by the plan node above. Any other gets a draft that two reviewers verify and improve,
+  # and the plan node then owns the result. Give the reviewers models from other providers than
+  # @planner's, so they do not share its blind spots; their aliases fall back to `large`.
+  - id: route
+    display: { label: Decides how deep planning goes }
+    runtime: bun
+    mutates_checkout: false
+    with:
+      complexity: $INPUTS.complexity
+      answers: $INPUTS.answers
+    script: |
+      import { emit, input } from 'archon:script';
+      let judged: any = null;
+      try { judged = JSON.parse(input('complexity') || 'null'); } catch {}
+      const step = judged && typeof judged.step === 'string' ? judged.step : null;
+      const answers = (input('answers') || '').trim();
+      const answered = answers !== '' && answers !== 'None.' && answers !== '[]';
+      let depth = 'reviewed';
+      let why = step ? `Triage judged the item ${step}.` : 'No complexity judgment was recorded yet, so the plan is reviewed.';
+      if (answered) {
+        depth = 'one';
+        why = 'An operator already answered on this item, so the plan finishes from the answer in one pass.';
+      } else if (step === 'plain') {
+        depth = 'one';
+        why = 'Triage judged the item plain.';
+      }
+      emit({ depth, step: step ?? 'unknown', why });
+    output_format:
+      type: object
+      properties:
+        depth: { type: string, enum: [one, reviewed] }
+        step: { type: string }
+        why: { type: string }
+      required: [depth, step, why]
+
+  - id: draft
+    display: { label: Writes a draft plan }
+    depends_on: [route]
+    when: "$route.output.depth == 'reviewed'"
+    command: plan
+    mutates_checkout: false
+    with: { draft: none, review_a: none, review_b: none }
+    output_format: *plan_output
+
+  - id: review_a
+    display: { label: First reviewer checks the draft }
+    depends_on: [draft]
+    when: "$draft.output.outcome == 'planned'"
+    command: verify
+    model: ['@plan-reviewer-a', large]
+    mutates_checkout: false
+    retry: { max_attempts: 2, on_error: schema_unmet }
+    with: { draft: $draft.output }
+    output_format: &review_output
+      type: object
+      additionalProperties: false
+      properties:
+        verified:
+          type: array
+          description: "The draft's claims about the code, checked."
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              claim: { type: string }
+              result: { type: string, enum: [holds, wrong, unverified] }
+              evidence: { type: string, description: 'The file and lines, or the command and its output.' }
+            required: [claim, result, evidence]
+        gaps:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              what: { type: string }
+              evidence: { type: string }
+              severity: { type: string, enum: [blocking, serious, minor] }
+              fix: { type: string }
+            required: [what, evidence, severity, fix]
+        enhancements:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              what: { type: string }
+              why: { type: string, description: 'What it makes better in the build or its checks.' }
+              evidence: { type: string }
+            required: [what, why, evidence]
+        alternative:
+          type: object
+          additionalProperties: false
+          properties:
+            would_build_differently: { type: boolean }
+            shape: { type: string }
+            why: { type: string }
+          required: [would_build_differently, shape, why]
+      required: [verified, gaps, enhancements, alternative]
+
+  - id: review_b
+    display: { label: Second reviewer checks the draft }
+    depends_on: [draft]
+    when: "$draft.output.outcome == 'planned'"
+    command: verify
+    model: ['@plan-reviewer-b', large]
+    mutates_checkout: false
+    retry: { max_attempts: 2, on_error: schema_unmet }
+    with: { draft: $draft.output }
+    output_format: *review_output
 
   # An operator dropped the item: its issue says why. The run ends the item only when it
   # completes, so after the comment is written.

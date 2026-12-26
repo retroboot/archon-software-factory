@@ -412,6 +412,7 @@ Everything in this section has a working default. Change a setting when its "cha
 | `@land-gate` | The land gate: whether a change may merge without asking you | `large` |
 | `@link` | The link stage: whether an item can be built now, and how it relates to other work | `medium` |
 | `@planner` | Plan, and the split | `large` |
+| `@plan-reviewer-a`, `@plan-reviewer-b` | The two reviews of a draft plan, for any item triage did not judge plain | `large` |
 | `@builder` | Build, and every fix round | `large` |
 | `@reviewer` | The review: is the change right against the item | `large` |
 | `@test-checker` | The test check: do the tests the change adds earn their place | `large` |
@@ -438,6 +439,7 @@ Copy the file you choose to a file of your own and give the copy to `--config` o
 | Role | Recommendation | Reason |
 |---|---|---|
 | `@planner`, `@builder` | Your strongest coding model | The plan and the first build decide how many rounds follow. A weaker model here costs more in fix rounds than it saves. |
+| `@plan-reviewer-a`, `@plan-reviewer-b` | Strong models from two providers other than the planner's | A reviewer on the planner's model tends to share its blind spots. The planner keeps the plan and decides what to take from each review. |
 | `@manager` | Your strongest model | It decides what becomes new work in the project's tracker, and it runs at most once per landed change, and the backlog drain once for each drain. |
 | `@reviewer`, `@test-checker`, `@product-reviewer`, `@simplifier` | A strong model from a different provider than the builder | A check that shares the builder's model tends to share its blind spots. The bench results behind each model are in the file's comments. |
 | `@host` | A strong model | It reads CI logs and review comments and decides what goes back to the builder. |

@@ -1,0 +1,32 @@
+# Review a draft plan
+
+Another engineer wrote the draft plan below for one item. You verify it and make it better before the planner takes it back and writes the final plan. Your findings are the planner's evidence, so check, do not guess. You do not write a plan of your own, and you change no file.
+
+The item:
+
+$INPUTS.item
+
+What triage concluded:
+
+$INPUTS.judgment
+
+The draft:
+
+$INPUTS.draft
+
+The plan policy is what this project's maintainers hold a design to: the pack's default at `$PACK_DIR/policy/plan.md`, and the project's own at `$INPUTS.plan_policy` when one is named there. Where they differ, the project's wins.
+
+You are in a checkout of the project. Work efficiently: read a file whole once rather than in slices, and batch related searches into one command.
+
+1. **Verify.** Check the draft's claims about the code against the code: what exists, what calls it, what owns what. Record each in `verified` as holds, wrong or unverified, with the file and lines or the command and its output.
+2. **Gaps.** Find what would make the first build fail its checks or miss the item:
+   - acceptance lines the plan does not prove;
+   - tests that would pass when the change is wrong, or fail for reasons unrelated to it;
+   - where the tests run: the project's CI configuration, what it installs and what it does not;
+   - places the change must reach that the plan does not name, such as other callers, other sinks or other paths of the same rule;
+   - scope the item did not ask for.
+   Give each gap its evidence and the fix.
+3. **Enhance.** Say what would make the plan better, not only correct: stronger proofs, cases the draft missed, a cleaner way to make the same change. Give each its reason and evidence.
+4. **Alternative.** When you would build it differently, say how and why. A smaller shape that does the job is worth more than a larger one. When the draft's shape is right, say so.
+
+Report what matters to the build. A point without evidence is an opinion; mark it so in its evidence.
