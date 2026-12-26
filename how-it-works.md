@@ -57,10 +57,11 @@ Link decides whether the item can be built now.
 
 ## Plan
 
-Plan reads the project and writes down how to build the item. It changes nothing. When it asks you, your answer starts it again with the answer in hand.
+Plan reads the project and writes down how to build the item. It changes nothing. When it asks you, your answer starts it again with the answer in hand. A plain item is planned in one pass. Any other is drafted first, two reviewers on other models check the draft against the code and improve it, and the planner then owns the plan and writes it.
 
 - **Read the project.** Code, rules and history.
 - **Weigh the ways.** The smallest, the complete, and any other.
+- **Review the draft.** Its claims checked against the code, its gaps, improvements and a better shape when there is one. Not for a plain item.
 - **The plan.** What a builder needs, with no questions left.
 - **You.** Asked when the choice is yours.
 
