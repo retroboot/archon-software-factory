@@ -90,6 +90,8 @@ When the draft ended `ask` or `stop` and there are no reviews, it found a decisi
 
 The test check holds the change's tests to the test policy: the pack's default at `$PACK_DIR/policy/tests.md`, and the project's own at `$INPUTS.test_policy` when one is named there. Plan only proofs it keeps: a test that guards nothing another planned test does not already guard is sent back after the build and costs a round. This holds for a test a reviewer asks for too.
 
+Write each proof in `proves` so a builder cannot meet it with a weak test: say what the test feeds in, what exactly it expects, and which wrong results it rejects. A proof that a command, a gate or a check catches something names the wrong outputs that must fail it (a case left out or repeated, output reordered, a write outside what it looks at, the probe itself failing). A proof that something does not happen says how it would see it happen. For each value the change stores, compares or keys on, name its limit on the database the project runs and prove the case at the limit and just past it. A check that finds one of these missing returns the change, and each one costs a round.
+
 Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours to make and when it is an ask, what we expect in one, and what happens after.
 
 End in one of four outcomes:
