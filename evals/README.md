@@ -14,6 +14,7 @@ A set's `results/` folder holds its past runs: when, on which models and pack co
 | `drain/` | The drain picks what the maintainers then ordered | `bun evals/drain/backtest.ts`; see its README |
 | `models/` | Replays past check rounds on other models | `evals/models/bench.sh`; see the script's header |
 | `replay/` | What the review and the verdict make of any recorded check round, later rounds included | `evals/replay/replay.sh`, below |
+| `replay/` (plan) | What the plan stage makes of a recorded plan run: the same item and decisions, on the commit it planned against | `evals/replay/plan-replay.sh`, below |
 | `rounds/` | What the judging agents cost per round on an install, and how often their output was refused | `bun evals/rounds/rounds.ts <archon.db> <from>`; see its README |
 | `overrules/` | Every time an operator did something other than what a stage returned | Not run; read, and added to |
 
@@ -61,6 +62,15 @@ evals/replay/replay.sh ~/.archon/archon.db <stage-check run id> <project checkou
 The result holds the fresh review and two verdicts: `fresh` on that review, and `recorded` on the review the round really had. The second holds everything but the verdict still. Nothing scores them: say before the run which defect must be named, or which must not, then read the findings. Replays are not deterministic: the same round can come back with other findings, so run a case twice, and once on the old pack when it misses something. `review/results/2026-12-07-rare-inputs-check-rounds.md` is an example.
 
 The install's records hold real work, so keep the output where you would keep those.
+
+`evals/replay/plan-replay.sh` does the same for a recorded plan run: the item, its decisions and the policies the run was given, on a scratch clone of the commit it planned against, in a scratch home, on a scratch item:
+
+```bash
+evals/replay/plan-replay.sh ~/.archon/archon.db <plan run id> <project checkout> <this pack> /tmp/replay/plan-1 \
+  --config "$PWD/.pack/models/recommended.yaml"
+```
+
+`result.json` is the fresh plan and `recorded.json` the one the run returned. Compare a plan's `proves` with what the item's first check round then returned: a finding the fresh plan already proves is one round the build would not have spent.
 
 ## Adding your own cases
 

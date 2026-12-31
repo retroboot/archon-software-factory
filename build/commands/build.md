@@ -26,7 +26,11 @@ The plan names under `carried_by` what in the project carries this outcome, and 
 
 When it returns findings, ask first of each one whether the thing it is about needs to exist for the item. When it does not, remove it or shrink it until the finding no longer applies; that is the fix, and a smaller change is the better one. Do not add cases, guards or paths to something the item did not ask for, and leave alone what the plan lists under `not_doing`.
 
+A finding names one place, but it is usually one instance of a kind: the same rule on another path, the same lock missing on another write, the same older-client case on another route, the same weak assertion in another test. For each finding that stays, find every place in your change, and every path the plan's `owners` name, where the same kind of fault can occur, and fix them together. Say in your result, for each finding, which places you checked and which you changed. A check that finds the same kind again where you did not look costs another round.
+
 The build policy is what this project's maintainers hold the code of a change to. Read the pack's default at `$PACK_DIR/policy/build.md`. Then read the project's own at `$INPUTS.build_policy`, when one is named there. Where they differ, the project's wins.
+
+The test policy is what the test check holds your tests to: the pack's default at `$PACK_DIR/policy/tests.md`, and the project's own at `$INPUTS.test_policy` when one is named there. Read it before you write a test. On its first reading the check returns each test or assertion that is more than the change needs, that asserts wording, that cannot fail for the break it claims, or that works out its expected value the way the code does. Before you end, read each test you added or edited as the check will: would it fail if the line it proves broke, and does another test already fail for the same break?
 
 When you run the project's own software, give it scratch data and a scratch home of its own. A database or other server you need is one you start yourself, reachable only through a socket in a directory you made, and you stop it when you are done. Never connect to a server you did not start, whatever port answers: it holds someone's real data. It must not read or change the operator's real data, configuration or databases: software under work can change what it opens.
 
