@@ -13,7 +13,9 @@
     "sf.last_round_would_narrow": "Rounds-used-up asks one narrowed round would have settled",
     "sf.split_cut_reviewed": "Splits the cut-review shadow read, by whether the cut met the policy",
     "sf.split_cut_flagged": "Split members the cut-review shadow flagged",
-    "sf.landgate_unchecked_commits": "Land-gate commits no approving check read, by head movement and policy decision"
+    "sf.landgate_unchecked_commits": "Land-gate commits no approving check read, by head movement and policy decision",
+    "sf.first_check_passed": "Changes whose first check since planning approved them (sum over n is the pass rate)",
+    "sf.check_findings": "Findings the checks sent back, by check, kind and first or later round"
   },
   "cards": [
     {
@@ -23,9 +25,19 @@
     },
     {
       "shape": "count",
+      "title": "Passed the first check",
+      "metric": "sf.first_check_passed"
+    },
+    {
+      "shape": "count",
       "title": "Found by the checks",
       "metric": "sf.round_findings",
-      "breakdown": [{ "metric": "sf.round_notes", "label": "notes" }]
+      "breakdown": [
+        {
+          "metric": "sf.round_notes",
+          "label": "notes"
+        }
+      ]
     },
     {
       "shape": "count",
