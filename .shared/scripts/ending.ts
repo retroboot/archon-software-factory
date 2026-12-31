@@ -23,6 +23,9 @@
 // evidence and have no change proposed; without either it ends in an ask.
 // A host stage that ends `waiting` leaves a wait on the change's checks at the head the
 // forge reports, which the `stage-host-after-checks` binding wakes when they settle.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { emit, input, recordChange } from 'archon:script';
 import { checksWait } from '../checks-wait.ts';
 import { complexityLine, withComplexity } from '../complexity-line.ts';
@@ -147,6 +150,56 @@ const narrowing = narrowed ? [
   String(lastRound.narrowed_to).trim(),
 ].join('\n\n') : '';
 const count = (name: string, unit: string, value: number) => ({ name, unit, subject: change || null, kind: 'count', value });
+// The pack release this run used, from the `RELEASE` file a release writes, so
+// `archon metrics --by-dimension release` compares prompts, not the hours runs started in.
+const release = (() => {
+  const places = [
+    ...(process.env.PACK_DIR ? [join(process.env.PACK_DIR, 'RELEASE')] : []),
+    fileURLToPath(new URL('../../RELEASE', import.meta.url)),
+  ];
+  for (const place of places) {
+    try { const text = readFileSync(place, 'utf8').trim(); if (text) return text; } catch { /* the next place */ }
+  }
+  return 'unknown';
+})();
+// Which check sent a finding back, in short: `review`, `tests`, `product`, or the ones that
+// reported it together joined with `+`.
+const checkOf = (finding: { reported_by?: unknown }) => {
+  const by = Array.isArray(finding.reported_by) ? finding.reported_by : [finding.reported_by];
+  const short = by.map(b => String(b ?? '').toLowerCase())
+    .map(b => b.includes('product') ? 'product' : b.includes('test') ? 'tests' : b.includes('review') ? 'review' : b || 'unknown');
+  return [...new Set(short)].sort().join('+') || 'unknown';
+};
+// This round's findings counted by which check found them and their kind, one record each.
+const findingRecords = () => {
+  const counts = new Map<string, { check: string; kind: string; n: number }>();
+  for (const f of (last.findings ?? []) as { reported_by?: unknown; kind?: unknown }[]) {
+    const check = checkOf(f);
+    const kind = String(f.kind ?? 'unknown');
+    const key = `${check}/${kind}`;
+    counts.set(key, { check, kind, n: (counts.get(key)?.n ?? 0) + 1 });
+  }
+  return [...counts.values()].map(({ check, kind, n }) => ({
+    record: { ...count('sf.check_findings', 'findings', n), subject: `${change}#round-${round}#${check}-${kind}` },
+    dims: { check, kind, round: round === 1 ? 'first' : 'later' },
+  }));
+};
+const records = [
+  ...(lastRound ? [{ record: { ...count('sf.last_round_would_narrow', 'asks', lastRound.would === 'narrowed-round' ? 1 : 0), subject: `${change}#${stage}-round-${round}` }, dims: {} }] : []),
+  ...(outcome === 'ready' ? [{ record: count('sf.ended_ready', 'runs', 1), dims: {} }] : []),
+  // One check round, as records for `archon metrics`: how many rounds the change has had
+  // (latest wins per change), and what this round found (one record per round, so the
+  // metric's sum is everything found and nothing is counted across runs here).
+  ...(stage === 'stage-check' && change ? [
+    { record: count('sf.review_rounds', 'rounds', round), dims: {} },
+    { record: { ...count('sf.round_findings', 'findings', (last.findings ?? []).length), subject: `${change}#round-${round}` }, dims: {} },
+    { record: { ...count('sf.round_notes', 'notes', (last.notes ?? []).length), subject: `${change}#round-${round}` }, dims: {} },
+    // Whether the first check since the item was last planned approved the change: its sum over
+    // n is the share of changes that go through the checks the first time.
+    ...(round === 1 ? [{ record: count('sf.first_check_passed', 'changes', outcome === 'approve' ? 1 : 0), dims: {} }] : []),
+    ...findingRecords(),
+  ] : []),
+];
 // The ask does not carry `last_round`, so an operator's answer is not led by it.
 // The item's complexity, beside every ask this run leaves and in the summary attention shows.
 const complexity = asks.length ? complexityLine() : '';
@@ -168,16 +221,6 @@ emit({
   asks: withComplexity(asks, complexity),
   ...(stage === 'stage-host' ? { waits } : {}),
   ...(lastRound ? { last_round: lastRound } : {}),
-  metrics: [
-    ...(lastRound ? [{ ...count('sf.last_round_would_narrow', 'asks', lastRound.would === 'narrowed-round' ? 1 : 0), subject: `${change}#${stage}-round-${round}` }] : []),
-    ...(outcome === 'ready' ? [count('sf.ended_ready', 'runs', 1)] : []),
-    // One check round, as records for `archon metrics`: how many rounds the change has had
-    // (latest wins per change), and what this round found (one record per round, so the
-    // metric's sum is everything found and nothing is counted across runs here).
-    ...(stage === 'stage-check' && change ? [
-      count('sf.review_rounds', 'rounds', round),
-      { ...count('sf.round_findings', 'findings', (last.findings ?? []).length), subject: `${change}#round-${round}` },
-      { ...count('sf.round_notes', 'notes', (last.notes ?? []).length), subject: `${change}#round-${round}` },
-    ] : []),
-  ],
+  metrics: records.map(r => r.record),
+  metric_dimensions: records.map(r => ({ release, ...r.dims })),
 });
