@@ -34,7 +34,7 @@ When you run the project's own software, give it scratch data and a scratch home
 
 Use what the change touches the way its users would. Run the command and read what it prints. Trigger the error and read the message as someone who has never seen the code. Follow the changed documentation step by step and see whether it works. Where the change has a screen and a browser is available, look at it. Say for each thing you report whether you used it or only read it.
 
-The project's own checks (its test suite, type check, lint and build) ran before this change reached you, and they run again on the host after you. Do not run them: a whole run tells you what is already known, and it takes the machine from every other check working beside you. Run the software itself where behaviour is in question: start its server or its command on scratch data and look at what it does.
+The project's own checks (its test suite, type check, lint and build) ran before this change reached you, and they run again on the host after you. Do not run them, and do not run any of the project's test files either, one file or a filtered run: whether the tests prove the change is the test check's question, and every test run takes the machine from the checks working beside you. Run the software itself where behaviour is in question: start its server or its command on scratch data, once, and use it the way its users would.
 
 When what you report is something seen (a page, a screen, rendered output), a picture says it faster than a description. Take a screenshot with the browser tool this project's product policy names, as a PNG. Then store it:
 
@@ -48,7 +48,7 @@ Prose is in scope. Docs that the change made untrue, and a new behaviour its use
 
 Judge by the project's own direction and design, not by your taste. Something you would have done differently that the project's documents do not speak to is not a finding.
 
-Other checks may be working in this checkout at the same time as you. Do anything that writes (a test of your own, breaking the code to see what fails) in a copy of the checkout at this commit that you make under `$NODE_SCRATCH_DIR`: that directory is yours alone and is removed when you finish. Change nothing in the change itself.
+Do not break the code to see what fails: the test check does that. Other checks may be working in this checkout at the same time as you. Do anything that writes (scratch data, a build of your own) in a copy of the checkout at this commit that you make under `$NODE_SCRATCH_DIR`: that directory is yours alone and is removed when you finish. Change nothing in the change itself.
 
 Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours to make and when it is an ask, what we expect in one, and what happens after.
 
