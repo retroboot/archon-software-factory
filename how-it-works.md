@@ -67,10 +67,11 @@ Plan reads the project and writes down how to build the item. It changes nothing
 
 ## Build
 
-Build writes the change in its own checkout and opens a draft pull request. What the checks and CI find comes back to the same builder to fix. A plan that cannot be built as written goes back to Plan. When everything the item asks for already holds, the builder shows it, and the item ends without a change.
+Build writes the change in its own checkout and opens a draft pull request. Before the checks see it, a pre-flight on another model attacks it: it breaks each acceptance line to see whether its proof fails, and uses each path the plan names through the running software. What it finds goes back to the same builder in the same run, and the pre-flight looks once more. What the checks and CI find comes back to the same builder to fix. A plan that cannot be built as written goes back to Plan. When everything the item asks for already holds, the builder shows it, and the item ends without a change.
 
 - **Build the change.** Writes and tests it in its own checkout.
 - **Draft pull request.** The change, ready to be read.
+- **Pre-flight.** What would have failed the first check, found and fixed before it.
 - **What comes back.** Findings from the checks and from CI.
 
 ## Checks

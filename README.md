@@ -483,7 +483,7 @@ An item keeps the config its most recent run started with, so editing the file c
 <summary><b>Policy files and project settings</b></summary>
 <a name="policy-files-and-project-settings"></a>
 
-**What it does.** What a stage holds a change to is not in its prompt. Each stage reads the pack's default in [`policy/`](policy/) first, then the project's own file when the project names one, and the project's line wins where they differ.
+**What it does.** What a stage holds a change to is not in its prompt. Each stage reads the pack's default in [`policy/`](policy/) first, then the project's own file when the project names one, and the project's line wins where they differ. The build and check stages read the project's file as the landing branch has it now, not the copy in the change's own branch, so a policy change reaches items already in work.
 
 **Default.** No project policy, no `validate_command` and no `in_work_label`; `land_gate` is `shadow`; `shadows` and `drain` are `off`; `drain_size` is 3; `member_issues` is not set, so split pieces are filed as issues when the project has a tracker. The pack's defaults are short on purpose: a project with no policy of its own is held to its own guidance, the agent guidance file at its root and the documents that file points to.
 
