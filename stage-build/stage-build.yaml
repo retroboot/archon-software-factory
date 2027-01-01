@@ -146,6 +146,7 @@ nodes:
   # continues the session that node last had on the item, and a session is kept per workflow
   # and node. A separate fix node would start without the builder's context.
   - id: line
+    display: { label: Builds and pre-flights the change }
     depends_on: [already, policies]
     when: "$already.output.merged == false"
     loop_group:
@@ -191,6 +192,7 @@ nodes:
 
         # The commit the change sits on, read after the builder's last commit.
         - id: base
+          display: { label: Reads the base commit }
           depends_on: [build]
           when: "$build.output.outcome == 'built'"
           bash: |
