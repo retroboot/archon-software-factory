@@ -71,7 +71,8 @@ display:
     - label: Write
       cards:
         - { title: Already merged, text: "Builds nothing when the change that came back is already merged", icon: git-merge, kind: script, covers: [onto, already] }
-        - { title: Write or fix the change, text: "Writes or fixes the change, in the session it had", icon: pencil, kind: agent, covers: [build__build] }
+        - { title: Write or fix the change, text: "Writes or fixes the change, in the session it had", icon: pencil, kind: agent, covers: [line.build__build] }
+        - { title: Pre-flight, text: "Breaks each acceptance line and uses each path, then the builder fixes what it found", icon: crosshair, kind: agent, covers: [line.preflight] }
     - label: Hand off
       cards:
         - { title: Rounds left, text: "Reads whether the item may still go back to Plan by itself", icon: ruler, kind: script, covers: [limit] }
@@ -112,30 +113,184 @@ nodes:
         why: { type: string }
       required: [change, merged, commit, why]
 
-  # The first build and every later fix are this one node on purpose: `context: same` in
-  # the build block continues the session this node last had on the item, and a session is
-  # kept per workflow and node. A separate fix node would start without the builder's context.
-  - id: build
-    include: build
-    depends_on: [already]
-    when: "$already.output.merged == false"
+  # The project's policies as the landing branch has them now. The builder and the
+  # pre-flight read these, not the policy in the change's own checkout: that is the branch as
+  # it was cut, and an item built again after a policy change must be held to the new one.
+  - id: policies
+    display: { label: Reads the project's policies }
+    depends_on: [onto]
+    runtime: bun
+    script: policies
+    mutates_checkout: false
     with:
-      item: $INPUTS.item
-      plan: $INPUTS.plan
-      answers: $INPUTS.answers
-      before: $INPUTS.returned
+      onto: $onto.output
       build_policy: $INPUTS.build_policy
       test_policy: $INPUTS.test_policy
+      review_policy: $INPUTS.review_policy
+      product_policy: $INPUTS.product_policy
+    output_format:
+      type: object
+      properties:
+        build: { type: string }
+        test: { type: string }
+        review: { type: string }
+        product: { type: string }
+        from: { type: string }
+      required: [build, test, review, product, from]
+
+  # The line: the builder writes the change, then, when it goes to the checks, the pre-flight
+  # attacks it (breaks each acceptance line to see its proof fail, uses each path the plan
+  # names). What it finds goes back to the same builder in the second pass, and the pre-flight
+  # looks once more. Whatever the second look finds goes on to the checks, said to them.
+  # The first build and every later fix are the one `build` node on purpose: `context: same`
+  # continues the session that node last had on the item, and a session is kept per workflow
+  # and node. A separate fix node would start without the builder's context.
+  - id: line
+    depends_on: [already, policies]
+    when: "$already.output.merged == false"
+    loop_group:
+      max_iterations: 2
+      on_exhausted: complete
+      until_bash: test "$pass.output.again" != true
+      nodes:
+        # What the builder is given: in the first pass what came back to this stage, in the
+        # second what the pre-flight found.
+        - id: given
+          display: { label: Reads what the builder acts on }
+          runtime: bun
+          mutates_checkout: false
+          with:
+            returned: $INPUTS.returned
+            earlier: $LOOP_PREV.pass.output
+          script: |
+            import { readFileSync } from 'node:fs';
+            import { join } from 'node:path';
+            import { input, packDir } from 'archon:script';
+            let earlier: any = null;
+            try { earlier = JSON.parse(input('earlier') || 'null'); } catch { earlier = null; }
+            if (!earlier?.again) {
+              process.stdout.write(input('returned'));
+            } else {
+              const found = JSON.stringify(earlier.preflight.findings, null, 2);
+              const text = readFileSync(join(packDir(), '.shared', 'commands', 'preflight-fix.md'), 'utf8');
+              process.stdout.write(`${text.replace('$INPUTS.found', found)}\n\nThe change is proposed at ${earlier.proposed}. Continue it.\n`);
+            }
+
+        - id: build
+          include: build
+          depends_on: [given]
+          with:
+            item: $INPUTS.item
+            plan: $INPUTS.plan
+            answers: $INPUTS.answers
+            before: $given.output
+            build_policy: $policies.output.build
+            test_policy: $policies.output.test
+            review_policy: $policies.output.review
+            product_policy: $policies.output.product
+
+        # The commit the change sits on, read after the builder's last commit.
+        - id: base
+          depends_on: [build]
+          when: "$build.output.outcome == 'built'"
+          bash: |
+            git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null || git merge-base HEAD "$BASE_BRANCH"
+
+        # Only a change on its way to the checks; a fix for the host or the land stage is not.
+        - id: preflight
+          display: { label: Attacks the change before the checks }
+          depends_on: [base]
+          when: "$INPUTS.next == 'check'"
+          command: preflight
+          model: ['@reviewer', large]
+          mutates_checkout: false
+          with:
+            item: $INPUTS.item
+            answers: $INPUTS.answers
+            plan: $INPUTS.plan
+            base: $base.output
+            description: $build.output.description
+            earlier: { from: $LOOP_PREV.pass.output.preflight, if_skipped: "" }
+            fix: { from: $LOOP_PREV.pass.output.summary, if_skipped: "" }
+          output_format:
+            type: object
+            additionalProperties: false
+            properties:
+              outcome: { type: string, enum: [clean, found] }
+              tried:
+                type: array
+                description: 'Each proof you broke and each path you used, with what you did and what you saw.'
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    line: { type: string, description: 'The acceptance line, quoted.' }
+                    kind: { type: string, enum: [proof, path] }
+                    did: { type: string }
+                    saw: { type: string }
+                  required: [line, kind, did, saw]
+              findings:
+                type: array
+                description: 'With found: each proof that passed with its line broken, and each path that misbehaved. Empty otherwise.'
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    line: { type: string, description: 'The acceptance line, quoted.' }
+                    kind: { type: string, enum: [proof, path] }
+                    did: { type: string }
+                    saw: { type: string }
+                    needs: { type: string, description: 'What would have to be true instead.' }
+                    where: { type: string, description: 'The place in the code, when you know it. Empty otherwise.' }
+                  required: [line, kind, did, saw, needs, where]
+            required: [outcome, tried, findings]
+
+        # The pass ends on this node, so the loop's output is the builder's result, with what
+        # the pre-flight made of it. `again` starts the second pass.
+        - id: pass
+          display: { label: Reads whether the builder goes again }
+          depends_on: [build, preflight]
+          trigger_rule: none_failed_min_one_success
+          runtime: bun
+          mutates_checkout: false
+          with:
+            build: $build.output
+            preflight: { from: $preflight.output, if_skipped: "" }
+            earlier: $LOOP_PREV.pass.output
+          script: |
+            import { emit, input } from 'archon:script';
+            const build = JSON.parse(input('build'));
+            let preflight: any = null;
+            try { preflight = JSON.parse(input('preflight') || 'null'); } catch { preflight = null; }
+            const found = preflight?.outcome === 'found' && (preflight.findings ?? []).length > 0;
+            let earlier: any = null;
+            try { earlier = JSON.parse(input('earlier') || 'null'); } catch { earlier = null; }
+            const first = !earlier;
+            const again = found && first && build.outcome === 'built';
+            const left = found && !again
+              ? `The pre-flight's second look still found: ${JSON.stringify(preflight.findings)}`
+              : '';
+            emit({
+              ...build,
+              for_next: [build.for_next, left].filter(Boolean).join('\n\n'),
+              preflight,
+              again,
+              metrics: preflight && first ? [{
+                name: 'sf.preflight_found', unit: 'findings', kind: 'count',
+                subject: build.proposed || null, value: (preflight.findings ?? []).length,
+              }] : [],
+            });
+          output_format: { type: object }
 
   # A builder that ends `replan` sends the item back to planning by itself, once on an item
   # (the limit of the `replan-after-build` binding). After that it ends in an ask.
   - id: limit
     display: { label: Reads the rounds left }
-    depends_on: [build]
+    depends_on: [line]
     runtime: bun
     script: limit
     with:
-      last: $build.output
+      last: $line.output
     output_format:
       type: object
       properties:
@@ -146,7 +301,7 @@ nodes:
   - id: end
     display: { label: Hands the change on }
     depends_on: [already, limit]
-    # The build and the round count are skipped when the change is already merged; a failed one
+    # The line and the round count are skipped when the change is already merged; a failed one
     # skips this.
     trigger_rule: none_failed_min_one_success
     runtime: bun
@@ -154,8 +309,8 @@ nodes:
     with:
       stage: stage-build
       already: $already.output
-      last: { from: $build.output, if_skipped: "" }
-      change: { from: $build.output.proposed, if_skipped: "" }
+      last: { from: $line.output, if_skipped: "" }
+      change: { from: $line.output.proposed, if_skipped: "" }
       returned: $INPUTS.returned
       next: $INPUTS.next
       limit: { from: $limit.output, if_skipped: "" }
