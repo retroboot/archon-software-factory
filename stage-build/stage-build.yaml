@@ -210,8 +210,8 @@ nodes:
             plan: $INPUTS.plan
             base: $base.output
             description: $build.output.description
-            earlier: { from: $LOOP_PREV.pass.output.preflight, if_skipped: "" }
-            fix: { from: $LOOP_PREV.pass.output.summary, if_skipped: "" }
+            earlier: $LOOP_PREV.pass.output.preflight
+            fix: $LOOP_PREV.pass.output.summary
           output_format:
             type: object
             additionalProperties: false
