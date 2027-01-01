@@ -162,20 +162,24 @@ const release = (() => {
   }
   return 'unknown';
 })();
+// A metric dimension's value as the engine takes it: 1-64 characters of [A-Za-z0-9_.:@/-].
+// Anything else fails the whole node, so every value is cleaned here.
+const label = (value: unknown) =>
+  String(value ?? '').replace(/[^A-Za-z0-9_.:@/-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'unknown';
 // Which check sent a finding back, in short: `review`, `tests`, `product`, or the ones that
-// reported it together joined with `+`.
+// reported it together joined with `.`.
 const checkOf = (finding: { reported_by?: unknown }) => {
   const by = Array.isArray(finding.reported_by) ? finding.reported_by : [finding.reported_by];
   const short = by.map(b => String(b ?? '').toLowerCase())
     .map(b => b.includes('product') ? 'product' : b.includes('test') ? 'tests' : b.includes('review') ? 'review' : b || 'unknown');
-  return [...new Set(short)].sort().join('+') || 'unknown';
+  return [...new Set(short)].sort().join('.') || 'unknown';
 };
 // This round's findings counted by which check found them and their kind, one record each.
 const findingRecords = () => {
   const counts = new Map<string, { check: string; kind: string; n: number }>();
   for (const f of (last.findings ?? []) as { reported_by?: unknown; kind?: unknown }[]) {
-    const check = checkOf(f);
-    const kind = String(f.kind ?? 'unknown');
+    const check = label(checkOf(f));
+    const kind = label(f.kind);
     const key = `${check}/${kind}`;
     counts.set(key, { check, kind, n: (counts.get(key)?.n ?? 0) + 1 });
   }
@@ -222,5 +226,6 @@ emit({
   ...(stage === 'stage-host' ? { waits } : {}),
   ...(lastRound ? { last_round: lastRound } : {}),
   metrics: records.map(r => r.record),
-  metric_dimensions: records.map(r => ({ release, ...r.dims })),
+  metric_dimensions: records.map(r => Object.fromEntries(
+    Object.entries({ release, ...r.dims }).map(([k, v]) => [k, label(v)]))),
 });
