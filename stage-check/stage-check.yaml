@@ -116,6 +116,30 @@ nodes:
   # The change's own size against its merge base with the landing branch, at the end of
   # each delivery run since the item was last planned and now, for the verdict and the
   # exhausted ask.
+  # The project's policies as the landing branch has them now, for the checks to read instead
+  # of the copy in the change's own branch, which may predate a policy change.
+  - id: policies
+    display: { label: Reads the project's policies }
+    depends_on: [onto]
+    runtime: bun
+    script: policies
+    mutates_checkout: false
+    with:
+      onto: $onto.output
+      build_policy: $INPUTS.build_policy
+      test_policy: $INPUTS.test_policy
+      review_policy: $INPUTS.review_policy
+      product_policy: $INPUTS.product_policy
+    output_format:
+      type: object
+      properties:
+        build: { type: string }
+        test: { type: string }
+        review: { type: string }
+        product: { type: string }
+        from: { type: string }
+      required: [build, test, review, product, from]
+
   - id: sizes
     display: { label: Reads the change's sizes }
     depends_on: [onto]
@@ -159,13 +183,13 @@ nodes:
   # as this run's inputs, from the result of the build run that ended before it.
   - id: review
     include: review
-    depends_on: [base, scope]
+    depends_on: [base, scope, policies]
     when: "$scope.output.review == 'run'"
     with:
       item: $INPUTS.item
       answers: $INPUTS.answers
       base: $base.output
-      review_policy: $INPUTS.review_policy
+      review_policy: $policies.output.review
       returned_before: $INPUTS.returned_before
       builder_reply: $INPUTS.builder_reply
       description: $INPUTS.description
@@ -173,13 +197,13 @@ nodes:
 
   - id: tests
     include: tests
-    depends_on: [base, scope]
+    depends_on: [base, scope, policies]
     when: "$scope.output.tests == 'run'"
     with:
       item: $INPUTS.item
       answers: $INPUTS.answers
       base: $base.output
-      test_policy: $INPUTS.test_policy
+      test_policy: $policies.output.test
       returned_before: $INPUTS.returned_before
       builder_reply: $INPUTS.builder_reply
       description: $INPUTS.description
@@ -187,13 +211,13 @@ nodes:
 
   - id: product
     include: product
-    depends_on: [base, scope]
+    depends_on: [base, scope, policies]
     when: "$scope.output.product == 'run'"
     with:
       item: $INPUTS.item
       answers: $INPUTS.answers
       base: $base.output
-      product_policy: $INPUTS.product_policy
+      product_policy: $policies.output.product
       returned_before: $INPUTS.returned_before
       builder_reply: $INPUTS.builder_reply
       scope: $scope.output.text
@@ -222,14 +246,14 @@ nodes:
 
   - id: verdict
     include: verdict
-    depends_on: [reports, sizes]
+    depends_on: [reports, sizes, policies]
     with:
       item: $INPUTS.item
       answers: $INPUTS.answers
       plan: $INPUTS.plan
       sizes: $sizes.output
       earlier_rounds: $INPUTS.earlier_rounds
-      review_policy: $INPUTS.review_policy
+      review_policy: $policies.output.review
       reports: |
         $reports.output
 

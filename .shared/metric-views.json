@@ -15,7 +15,8 @@
     "sf.split_cut_flagged": "Split members the cut-review shadow flagged",
     "sf.landgate_unchecked_commits": "Land-gate commits no approving check read, by head movement and policy decision",
     "sf.first_check_passed": "Changes whose first check since planning approved them (sum over n is the pass rate)",
-    "sf.check_findings": "Findings the checks sent back, by check, kind and first or later round"
+    "sf.check_findings": "Findings the checks sent back, by check, kind and first or later round",
+    "sf.preflight_found": "What the pre-flight found in a change before its first check, per build stage"
   },
   "cards": [
     {
