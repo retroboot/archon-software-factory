@@ -8,6 +8,8 @@ You share this machine with the operator and with other work. Stop only a proces
 
 A project changes any of these in its own test policy.
 
+- **One proof per acceptance line is the aim.** A change gets about one test per acceptance line, at the lowest layer that shows it, and reuses an existing test that already fails when the line breaks. A second test for the same line is more than the change needs, unless it covers a path that bypasses the first test's owner.
+- **What returns a change.** A test that cannot fail for the break it claims, a test that fails for reasons unrelated to the change, and an acceptance line left unproven where it could break unnoticed. On the first reading only, a test that is more than the change needs, to be removed. Everything else about tests is a note.
 - **Prove a behaviour once, at the lowest layer that shows it.** A test that already fails for the breakage is the proof; the same behaviour proved again at a second layer is more than the change needs.
 - **An acceptance line needs a proof, not always a test.** The builder's proof of a line holds when breaking the line makes it fail, a type refuses the break, a command it ran shows the line, or the line truly cannot be shown here. A line about documentation or wording, and one a type enforces, needs no new test. A new test is asked for only where a line's proof does not prove it and the line breaks unnoticed.
 - **A break that survives is a finding only when it could happen and would matter.** The break is an edit someone could plausibly make, and the behaviour it loses matters to the item. A surviving mutation alone shows neither.

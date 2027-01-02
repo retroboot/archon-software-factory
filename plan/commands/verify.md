@@ -23,16 +23,16 @@ You are in a checkout of the project. Work efficiently: read a file whole once r
 1. **Verify.** Check the draft's claims about the code against the code: what exists, what calls it, what owns what. Record each in `verified` as holds, wrong or unverified, with the file and lines or the command and its output.
 2. **Gaps.** Find what would make the first build fail its checks or miss the item:
    - acceptance lines the plan does not prove;
-   - paths a line can break on that no proof covers: for each acceptance line, every entry point, caller and outcome that reaches the fact the line is about (the plan's `owners` and the readers and writers you find in the code), such as a success and a failure, a first attempt and a retry, a current client and an older one, the real trigger and the function it calls. Break the line on each path and say which planned proof would fail; a path where none would is a gap, because the test check breaks the line there;
+   - a path a line can break on that bypasses the owner its planned proof goes through, where a realistic break would go unnoticed. A path through that owner is covered by the proof and is not a gap, and a path the item does not name (a retry, an older client, another trigger) is not a gap unless the item asks for it;
    - tests that would pass when the change is wrong, or fail for reasons unrelated to it;
-   - for each planned proof, a wrong implementation or a wrong output it would still pass. Attack it as the check will after the build: an input left out or given twice, output reordered, a write outside what the proof looks at, the probe itself failing silently. When the proof is that something does not happen (nothing written, nothing hidden, no other path changed), say how it would see each way it could happen;
-   - limits on the values the change stores, compares or keys on: the column type and length on the database the project runs, an encoding, a maximum the code or a library enforces. Name each limit with its evidence, and the case at the limit and just past it that the plan must prove;
+   - a planned proof that a plausible wrong implementation would still pass: name that implementation;
+   - a limit on a value the change stores or compares that the item's ordinary use can reach, with its evidence; not the width of every column;
    - tests the test policy would not keep, such as a case another planned test already guards;
    - where the tests run: the project's CI configuration, what it installs and what it does not, and the environment builds test in here (the project's `.archon/environment.yaml` when it has one): an extension, service or version CI has that the local run lacks, or the other way round, lets a test pass here and fail there;
    - places the change must reach that the plan does not name, such as other callers, other sinks or other paths of the same rule;
    - scope the item did not ask for.
    Give each gap its evidence and the fix.
-3. **Enhance.** Say what would make the plan better, not only correct: stronger proofs that the test policy keeps, cases the draft missed, a cleaner way to make the same change. Give each its reason and evidence.
+3. **Enhance.** Say what would make the plan better, not only correct: a smaller or simpler proof, a cleaner way to make the same change. Give each its reason and evidence. Do not ask for more tests: one proof per acceptance line is the aim, and a test beyond that is not an enhancement.
 4. **Alternative.** When you would build it differently, say how and why. A smaller shape that does the job is worth more than a larger one. When the draft's shape is right, say so.
 5. **Noticed.** A real problem you found outside the item, one this item does not ask to fix and the draft rightly leaves alone, goes in `noticed` with where it is. It is filed as new work once the change lands, so it is not a gap and the planner does not act on it. Something the item does ask for is a gap, not noticed.
 
