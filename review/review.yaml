@@ -28,6 +28,9 @@ inputs:
   description:
     default: "None was given: the item is the change's own description."
     description: The change's description as the builder last gave it, with its `## Proof` section, one proof for each acceptance line of the item.
+  not_doing:
+    default: "No plan was given."
+    description: What the plan said the change leaves alone, from the check stage.
 
 returns: { node: review, outcome: outcome }
 

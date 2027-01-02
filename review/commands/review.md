@@ -36,6 +36,12 @@ The builder names one proof for each acceptance line, in the change's descriptio
 
 $INPUTS.description
 
+What the plan this change was built from said it leaves alone:
+
+$INPUTS.not_doing
+
+Something on that list is left alone on purpose: a fault there that the change did not cause or make worse is a note, not a finding. The list takes nothing away from the item: where leaving a thing alone defeats what the item asks for, that is a finding.
+
 For each acceptance line, judge whether its proof proves it: a named test fails when the line breaks, a named type or existing test refuses the break, a command's output shows the line holding, or the reason a line is not provable here is true. Where a proof does not prove its line, or a line has none, establish yourself whether the line is met, by running or reading. A line about documentation or wording, or one a type enforces, needs no new test; ask for one only where the behaviour could regress unnoticed. The test check judges the tests themselves.
 
 A change is usually right in the lines it touches. Where it goes wrong is in what those lines now disagree with: another member of the same set, another way in to the same thing, the reader of what it writes. Leave the diff and check those. A finding names both sides.

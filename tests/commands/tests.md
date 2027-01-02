@@ -42,6 +42,12 @@ The builder names one proof for each acceptance line of the item, in the change'
 
 $INPUTS.description
 
+What the plan this change was built from said would show it does each thing the item asks for:
+
+$INPUTS.proves
+
+A test the plan asked for was asked for on purpose. Hold it to the same bar as any other, and when you would cut or narrow one, say which planned proof it is and why it still does not earn its place. The plan is not the item: a test the plan did not ask for is judged as before, and a planned proof the change left out is not yours to ask for.
+
 Judge each proof against its line. A test named as the proof proves it when breaking the line makes that test fail; a type or an existing test proves it when it refuses the break; a command proves it when what it showed is the line holding; `not provable here` holds when its reason is true. A line about documentation or wording, and a line a type enforces, needs no new test. Ask for a new test only for a line whose proof does not prove it, or has none, and where you broke the line and nothing failed: the behaviour could regress unnoticed. Go through every acceptance line once, in this round, and report all such lines together. The test policy says what else is only a note.
 
 Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours to make and when it is an ask, what we expect in one, and what happens after.
