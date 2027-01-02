@@ -59,7 +59,21 @@ nodes:
               cost_to_leave: { type: string }
               met_in: { type: string, description: 'For a regression, as the review policy describes them and as the report names it: where its case occurs, both places of a seam, or the severe harm. `not said` when the report does not say: it stays a finding. When the report looked and found none of these, it is a note. Empty when it is not a regression.' }
               reported_by: { type: array, items: { type: string }, description: 'Every check that reported it.' }
-            required: [kind, against, what, where, path, line, evidence, cost_to_leave, met_in, reported_by]
+              cause: { type: string, description: 'The rule or shape that produces it, and every place it occurs, as the reports give them. Findings with one cause are one finding.' }
+              options:
+                type: array
+                description: 'One to three ways to fix the cause, smallest first.'
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    do: { type: string, description: 'What to change, in words a builder can act on without reading anything else.' }
+                    touches: { type: string, description: 'The files or places it changes.' }
+                    size: { type: string, enum: [xs, s, m, l], description: 'xs: a line or two. s: one function or one test. m: a few files. l: a new owner or a reshaped part.' }
+                  required: [do, touches, size]
+              recommend: { type: integer, description: 'The option to take, counted from 1.' }
+              why: { type: string, description: 'One sentence: why that option and not the others.' }
+            required: [kind, against, what, where, path, line, evidence, cost_to_leave, met_in, reported_by, cause, options, recommend, why]
         notes:
           type: array
           description: 'Real and on the record, and not a reason to return the change. Trial from 2026-11-17.'
@@ -90,7 +104,8 @@ nodes:
               what: { type: string }
               where: { type: string }
               reported_by: { type: array, items: { type: string } }
-            required: [what, where, reported_by]
+              suggest: { type: string, description: 'What the project should do about it, in one line: the fix, or the decision it needs.' }
+            required: [what, where, reported_by, suggest]
         growth: { type: string, description: 'How the change''s size moved across its rounds, from the sizes you were given, and after which return it grew.' }
         for_next: { type: string, description: 'Anything the maintainer deciding on this change needs from you that has no field here. Write it to them.' }
       required: [outcome, summary, findings, notes, disagreements, noticed, growth, for_next]

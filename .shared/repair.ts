@@ -38,7 +38,7 @@ export function repairIssue(red: {
   branch: string;
   at: string;
   subject: string;
-  failing: { check: string; what: string; evidence: string }[];
+  failing: { check: string; what: string; evidence: string; fix?: string }[];
   covered: string[];
   found_by: string;
   why: string;
@@ -56,7 +56,7 @@ export function repairIssue(red: {
       `\`${red.branch}\` is red: the newest finished checks on it failed at ${red.at} (${red.subject}). Until this repair lands, the factory lands nothing else on \`${red.branch}\`.`,
       '## What failed',
       red.failing.length
-        ? red.failing.map(f => `- **${f.check}**: ${f.what}${f.evidence ? `\n\n  \`\`\`\n  ${f.evidence.trim().split('\n').join('\n  ')}\n  \`\`\`` : ''}`).join('\n')
+        ? red.failing.map(f => `- **${f.check}**: ${f.what}${f.fix ? ` Fix: ${f.fix}` : ''}${f.evidence ? `\n\n  \`\`\`\n  ${f.evidence.trim().split('\n').join('\n  ')}\n  \`\`\`` : ''}`).join('\n')
         : `- ${red.why}`,
       '## What the run covered',
       red.covered.length

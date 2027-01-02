@@ -77,7 +77,21 @@ nodes:
               cost_to_leave: { type: string }
               met_in: { type: string, description: 'For a fault in behaviour, as the review policy describes them: where its case occurs, by path, command or quote; both places of a seam; or the severe harm you saw. When you looked and found none of these, it is a note, not a finding. Empty for any other finding.' }
               if_wrong: { type: string, description: 'What you would expect to see if this finding is wrong, for example the same fault on the base commit, and whether you looked.' }
-            required: [what, where, disagrees_with, evidence, evidence_kind, cost_to_leave, met_in, if_wrong]
+              cause: { type: string, description: 'The rule or shape that produces this fault, and every place in the change where it occurs or can occur, not only this one.' }
+              options:
+                type: array
+                description: 'One to three ways to fix the cause, smallest first.'
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    do: { type: string, description: 'What to change, in words a builder can act on without reading anything else.' }
+                    touches: { type: string, description: 'The files or places it changes.' }
+                    size: { type: string, enum: [xs, s, m, l], description: 'xs: a line or two. s: one function or one test. m: a few files. l: a new owner or a reshaped part.' }
+                  required: [do, touches, size]
+              recommend: { type: integer, description: 'The option to take, counted from 1.' }
+              why: { type: string, description: 'One sentence: why that option and not the others.' }
+            required: [what, where, disagrees_with, evidence, evidence_kind, cost_to_leave, met_in, if_wrong, cause, options, recommend, why]
         noticed:
           type: array
           description: 'Things wrong or odd that this change did not cause. Each is a report for the project, not a finding against the change.'
@@ -88,7 +102,8 @@ nodes:
               what: { type: string }
               where: { type: string }
               kind: { type: string, enum: [defect, odd] }
-            required: [what, where, kind]
+              suggest: { type: string, description: 'What the project should do about it, in one line: the fix, or the decision it needs.' }
+            required: [what, where, kind, suggest]
         checked:
           type: array
           items: { type: string }

@@ -6,6 +6,8 @@ What was noticed, each with where it came from:
 
 $INPUTS.discoveries
 
+An entry's `suggest`, when it has one, is what the agent who saw it thought should be done. Start from it: check it against the code, then take it, change it or drop it, with your reason.
+
 The project's open items:
 
 $INPUTS.open_items

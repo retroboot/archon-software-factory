@@ -35,10 +35,10 @@ const gate = stage === 'landgate';
 // With anything else the gate is a shadow: it asks every time and records the judgment.
 // The gate lists the policy lines that fail; the verdict is derived from that list, so the
 // two can never disagree. No policy named, or any line failed or unestablished: ask.
-const failed: { line?: string; why?: string }[] = Array.isArray(last.failed) ? last.failed : [];
+const failed: { line?: string; why?: string; to_pass?: string }[] = Array.isArray(last.failed) ? last.failed : [];
 const would = gate ? (last.policy === 'named' && failed.length === 0 ? 'land' : 'ask') : '';
 const failedText = last.policy !== 'named' ? 'no land policy is named'
-  : failed.map(f => `${String(f.line ?? '').trim()}: ${String(f.why ?? '').trim()}`).join('; ');
+  : failed.map(f => `${String(f.line ?? '').trim()}: ${String(f.why ?? '').trim()}${f.to_pass ? ` To pass: ${String(f.to_pass).trim()}` : ''}`).join('; ');
 const shadow = gate && input('land_gate').trim() !== 'policy';
 // An operator's ruling is not the policy's judgment, so `land_gate` does not hold it back: the
 // gate carries out an earlier answer `land` when the ruling step found it covers the commits,

@@ -46,7 +46,7 @@ if (['broken_before', 'unclear'].includes(f.outcome) && runs?.merged && runs?.pr
         branch: runs.branch,
         at: runs.proof,
         subject: String(proof?.subject ?? ''),
-        failing: (f.failures ?? []).map((x: any) => ({ check: String(x.check), what: String(x.what), evidence: String(x.evidence ?? '') })),
+        failing: (f.failures ?? []).map((x: any) => ({ check: String(x.check), what: String(x.what), evidence: String(x.evidence ?? ''), fix: String(x.fix ?? '') })),
         covered: f.candidates ?? [],
         found_by: change,
         why: f.why,
@@ -72,7 +72,7 @@ if (['broken_before', 'unclear'].includes(f.outcome) && runs?.merged && runs?.pr
 }
 // A red branch with a repair open needs no operator: the repair is the factory's.
 const needs = (['unclear', 'broken_before'].includes(f.outcome) && !repairOpen) || f.outcome === 'not_landed' || (f.outcome === 'waiting' && waits.length === 0);
-const order = f.work_order || [f.why, ...(f.failures ?? []).map((x: any) => `${x.check}: ${x.what}`)].filter(Boolean).join('\n');
+const order = f.work_order || [f.why, ...(f.failures ?? []).map((x: any) => `${x.check}: ${x.what}${x.fix ? ` Fix: ${x.fix}` : ''}`)].filter(Boolean).join('\n');
 const fix: { key: string }[] = [];
 // The fix lands where this change landed: the branch the engine records on this item.
 const land_on = item()?.landing?.branch ?? '';

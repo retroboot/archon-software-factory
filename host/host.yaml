@@ -62,7 +62,8 @@ nodes:
                   script: { type: string, description: 'The script''s name, a key under `scripts` in the package.json named by `package`, exactly as written there.' }
                   package: { type: string, description: 'The directory of that package.json, relative to the repository root. Empty for the root.' }
                 required: [script, package]
-            required: [what, where, from, evidence, evidence_kind, generator]
+              do: { type: string, description: 'What the builder should change to fix it, and where. For a review comment, what would answer it.' }
+            required: [what, where, from, evidence, evidence_kind, generator, do]
         declined:
           type: array
           description: 'Each review comment you checked and found not to hold, or to be against this project policy, with why.'

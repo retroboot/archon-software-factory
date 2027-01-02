@@ -377,7 +377,8 @@ nodes:
             properties:
               issue: { type: integer }
               why: { type: string }
-            required: [issue, why]
+              next: { type: string, description: 'What would let it start: the issue or ruling it waits on, or the decision to make, with the answer you would give.' }
+            required: [issue, why, next]
         needs_shaping:
           type: array
           description: 'Issues the project wants soon that cannot be taken until a maintainer settles something, with what.'
@@ -387,7 +388,8 @@ nodes:
             properties:
               issue: { type: integer }
               why: { type: string }
-            required: [issue, why]
+              next: { type: string, description: 'What would let it start: the issue or ruling it waits on, or the decision to make, with the answer you would give.' }
+            required: [issue, why, next]
         duplicates:
           type: array
           description: 'Issues that repeat another open issue or work already ordered.'
@@ -476,7 +478,7 @@ nodes:
       };
       const listed = (list: any[]) => list.map((p, i) => `${i + 1}. #${p.issue} ${p.title} (${p.size}). Now: ${p.why_now} Before the rest: ${p.why_before}` +
         (p.reserved ? ` The admit policy reserves it: ${p.reserved_by}` : '')).join('\n');
-      const brief = (title: string, list: any[]) => list?.length ? `${title}:\n${list.map((x: any) => `- #${x.issue}${x.of ? ` (of ${x.of})` : ''}: ${x.why}`).join('\n')}` : '';
+      const brief = (title: string, list: any[]) => list?.length ? `${title}:\n${list.map((x: any) => `- #${x.issue}${x.of ? ` (of ${x.of})` : ''}: ${x.why}${x.next ? ` Next: ${x.next}` : ''}`).join('\n')}` : '';
       const orderAsk = (list: any[], context: string) => ({
         question: `Order ${list.length === 1 ? 'this issue' : `these ${list.length} issues`} now, as one work order, in this order?`,
         context: [context, listed(list), brief('Held', pick?.held), brief('Needs shaping first', pick?.needs_shaping), brief('Duplicates', pick?.duplicates)].filter(Boolean).join('\n\n'),

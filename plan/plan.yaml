@@ -128,7 +128,8 @@ nodes:
               what: { type: string }
               where: { type: string }
               reported_by: { type: array, items: { type: string }, description: 'plan-reviewer-a, plan-reviewer-b, planner: who noticed it.' }
-            required: [what, where, reported_by]
+              suggest: { type: string, description: 'What the project should do about it, in one line: the fix, or the decision it needs.' }
+            required: [what, where, reported_by, suggest]
       required: [outcome, options, recommend, why, plan, proves, reaches, carried_by, owners, disappears, not_doing, stop, notes, for_next, noticed]
 
   # How deep planning goes. A plain item, or one an operator already answered on, is planned in
@@ -238,7 +239,8 @@ nodes:
             properties:
               what: { type: string }
               where: { type: string, description: 'The file and lines, or the command and its output.' }
-            required: [what, where]
+              suggest: { type: string, description: 'What the project should do about it, in one line: the fix, or the decision it needs.' }
+            required: [what, where, suggest]
       required: [verified, gaps, enhancements, alternative, noticed]
 
   - id: review_b

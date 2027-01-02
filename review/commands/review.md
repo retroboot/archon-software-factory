@@ -70,7 +70,7 @@ Report everything you can find in this reading. Each round costs the builder a f
 
 Hold your own findings to the test you hold the builder's guards to. For each one, say who meets the fault in ordinary use, how, and what it costs them, or name both places of a seam. The review policy describes ordinary use, a seam and severe harm. Without any of the three, a fault that needs an input nobody sends is a note, also when it worked before this change. So is one that needs two things to happen in the same instant or a state only a test can build, and that costs little when it does happen. In a note, say what would have to be added to close it, so the maintainer can see the price. A change that grows a lock, a retry or a state to answer a finding like that has been made worse by the review.
 
-Something wrong that this change did not cause is not a finding against it. Code that came in through a merge of the branch the change is proposed against is not this change either, unless the way a conflict was resolved made it wrong. Report it as noticed. When what you found sits next to the change, check the commit it was built on before you decide which it is.
+Something wrong that this change did not cause is not a finding against it. Code that came in through a merge of the branch the change is proposed against is not this change either, unless the way a conflict was resolved made it wrong. Report it as noticed, with what the project should do about it in `suggest`. When what you found sits next to the change, check the commit it was built on before you decide which it is.
 
 When what you are about to return is another case of a kind of fault that was returned before and fixed, do not return the case. Return its cause as one finding, the way `$PACK_DIR/.shared/came-back.md` says.
 
@@ -79,6 +79,6 @@ Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours
 End in one of four outcomes:
 
 - **approve**: it does what the item asks and you would land it.
-- **return**: the approach is right and the change needs fixing. For each thing that must change, say what and where, show the evidence, and say why leaving it costs more than fixing it.
+- **return**: the approach is right and the change needs fixing. For each thing that must change, say what and where, show the evidence, and say why leaving it costs more than fixing it. Then say what to do about it, so the builder can start without working it out again: its `cause`, the rule or shape that produces it and every place it occurs; one to three `options` that fix the cause, smallest first, in the order `$PACK_DIR/.shared/came-back.md` gives (handle less, then one place that decides); and the one you `recommend`, with why. Findings with one cause are one finding.
 - **replan**: the approach cannot meet the item, so another round of fixes will not help. Say what in the item it cannot meet and why.
 - **ask**: the change is sound, and whether it is done depends on a decision that belongs to a maintainer. Leave that decision as an ask.
