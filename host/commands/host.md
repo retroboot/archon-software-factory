@@ -56,6 +56,6 @@ Read `$PACK_DIR/.shared/ask.md` before you end: it says when a decision is yours
 End in one of four outcomes:
 
 - **ready**: every check passed or was skipped, and no review comment that holds is open, whether or not it is behind its target. Or the project has nowhere this change is proposed, so there is nothing to read: say so in your summary.
-- **return**: there is something the builder must fix. List each finding.
+- **return**: there is something the builder must fix. List each finding, with what to change in `do`, so the builder starts from the fix and not from the failure.
 - **waiting**: checks at the head are still running. Say which. Judge nothing else yet: what you read now is read again when they finish.
 - **ask**: what the host says needs a decision that belongs to a maintainer.

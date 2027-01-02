@@ -181,7 +181,8 @@ nodes:
             properties:
               line: { type: string, description: 'The line, by the name the policy gives it (its heading or bold lead), as written there.' }
               why: { type: string, description: 'One sentence: what you read that fails it, or what you could not establish.' }
-            required: [line, why]
+              to_pass: { type: string, description: 'What would make it hold: what to change, or which fact to establish and how.' }
+            required: [line, why, to_pass]
         why: { type: string, description: 'One or two sentences.' }
         facts:
           type: object

@@ -75,7 +75,8 @@ nodes:
               what: { type: string }
               where: { type: string }
               kind: { type: string, enum: [defect, odd] }
-            required: [what, where, kind]
+              suggest: { type: string, description: 'What the project should do about it, in one line: the fix, or the decision it needs.' }
+            required: [what, where, kind, suggest]
         notes: { type: string, description: 'Anything worth saying that has no field here.' }
         for_next: { type: string, description: 'Anything the engineer who fixes what you returned, or the maintainer who lands it needs from you that has no field here. Write it to them.' }
       required: [outcome, summary, used, findings, noticed, notes, for_next]

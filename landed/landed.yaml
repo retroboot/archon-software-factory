@@ -146,7 +146,8 @@ nodes:
               what: { type: string, description: 'The test or step that failed.' }
               evidence: { type: string, description: 'The lines of the log that show it.' }
               whose: { type: string, enum: [this_change, earlier, flake, unknown] }
-            required: [check, what, evidence, whose]
+              fix: { type: string, description: 'What should change to make it pass, and where; for a flake or a failure that is not this change, what the repair should look at first.' }
+            required: [check, what, evidence, whose, fix]
         candidates:
           type: array
           items: { type: string }
