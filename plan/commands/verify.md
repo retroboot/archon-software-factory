@@ -34,5 +34,6 @@ You are in a checkout of the project. Work efficiently: read a file whole once r
    Give each gap its evidence and the fix.
 3. **Enhance.** Say what would make the plan better, not only correct: stronger proofs that the test policy keeps, cases the draft missed, a cleaner way to make the same change. Give each its reason and evidence.
 4. **Alternative.** When you would build it differently, say how and why. A smaller shape that does the job is worth more than a larger one. When the draft's shape is right, say so.
+5. **Noticed.** A real problem you found outside the item, one this item does not ask to fix and the draft rightly leaves alone, goes in `noticed` with where it is. It is filed as new work once the change lands, so it is not a gap and the planner does not act on it. Something the item does ask for is a gap, not noticed.
 
 Report what matters to the build. A point without evidence is an opinion; mark it so in its evidence.

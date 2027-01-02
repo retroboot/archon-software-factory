@@ -9,7 +9,8 @@
 // setting of that name; `unchecked`, gate only, the commits on the head no approving check
 // read (unchecked.ts); `ruling`, gate only, the operator's last answer on landing and whether it
 // covers the head (landgate/scripts/ruling.ts); `noticed`, land only, what the checks noticed, carried to the
-// discoveries drain that starts when the change has landed; `merged`, land only, what the
+// discoveries drain that starts when the change has landed; `planned`, land only, the item's
+// last plan, whose `noticed` joins the checks' for that drain; `merged`, land only, what the
 // merge node did when the agent decided to merge on a host, whose outcome then replaces the
 // agent's `merge`; `combined`, land only, the combined-tree check, so a change that is behind
 // because that check failed is told to fix what it showed; `held`, land only, the read of the
@@ -23,6 +24,7 @@ import { complexityLine, withComplexity } from '../complexity-line.ts';
 import { checksWait } from '../checks-wait.ts';
 import { type Merged, readMerged } from '../merged.ts';
 const parse = (name: string) => { try { return JSON.parse(input(name) || 'null'); } catch { return null; } };
+const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const stage = input('stage').trim();
 const last = parse('last') ?? {};
 const change = input('change').trim();
@@ -167,7 +169,7 @@ emit({
     'Commit on the same branch and push it to where the change is proposed, so the host looks again.',
     asked,
   ].filter(Boolean).join('\n\n'),
-  noticed: (gate ? parse('delivered')?.noticed : parse('noticed')) ?? [],
+  noticed: gate ? (parse('delivered')?.noticed ?? []) : [...asList(parse('noticed')), ...asList(parse('planned')?.noticed)],
   // Gate only. `would` is what the land policy decided; `shadow` says nothing acted on it.
   // `ruled` is the operator ruling carried out instead of an ask, or null.
   ...(gate ? { would, shadow, ruled: carried, ...gateMetrics() } : {}),

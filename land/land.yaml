@@ -36,6 +36,9 @@ inputs:
   noticed:
     default: "[]"
     description: What the checks noticed that this change did not cause. Carried to the discoveries drain, which starts when the change has landed.
+  planned:
+    result_of: plan
+    description: What the item's last plan returned. What its planner and reviewers noticed beside the item joins what the checks noticed, for the discoveries drain.
   build:
     default: ""
     description: What build concluded, as its result, for a start by hand with no host. It holds the commit to land.
@@ -275,6 +278,7 @@ nodes:
       change: $INPUTS.change
       onto: $onto.output
       noticed: $INPUTS.noticed
+      planned: $INPUTS.planned
       delivered: ""   # gate only
       land_gate: ""   # gate only
       unchecked: ""   # gate only
@@ -285,7 +289,7 @@ nodes:
         change: { type: string }
         summary: { type: string }
         returned: { type: string, description: 'What goes back to the builder: why the change did not land.' }
-        noticed: { type: array, description: 'What the checks noticed that this change did not cause. The discoveries stage starts from it when the change has landed.' }
+        noticed: { type: array, description: 'What the checks noticed that this change did not cause, and what its plan noticed beside the item. The discoveries stage starts from it when the change has landed.' }
       required: [outcome, change, summary, returned, noticed]
   # The item has ended: the issue it was ordered from no longer shows it as in work.
   - id: unmark
