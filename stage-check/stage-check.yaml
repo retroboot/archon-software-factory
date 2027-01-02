@@ -178,12 +178,42 @@ nodes:
         text: { type: string, description: 'What the checks are told to read.' }
       required: [round, mode, review, tests, product, reviewed, files, why, text]
 
+  # Two fields of the plan, each to the check that needs it, not the whole plan: the checks
+  # judge the change against the item, and a plan in hand would make them judge it against
+  # the plan instead. Upstream keeps the checks blind to the plan. Here a test check that did
+  # not know why a test was required cut one the plan had made required (claude-worker#377),
+  # and a review that does not know what the plan leaves alone can return the change for it.
+  - id: planned
+    display: { label: Reads what the plan proves and leaves alone }
+    runtime: bun
+    mutates_checkout: false
+    with:
+      plan: $INPUTS.plan
+    script: |
+      import { emit, input } from 'archon:script';
+      let plan: any = null;
+      try { plan = JSON.parse(input('plan') || 'null'); } catch {}
+      const lines = (v: unknown, none: string) => {
+        const list = Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : [];
+        return list.length ? list.map(x => `- ${x}`).join('\n') : none;
+      };
+      emit({
+        proves: lines(plan?.proves, 'The plan named no proofs.'),
+        not_doing: lines(plan?.not_doing, 'The plan named nothing it leaves alone.'),
+      });
+    output_format:
+      type: object
+      properties:
+        proves: { type: string }
+        not_doing: { type: string }
+      required: [proves, not_doing]
+
   # Each check starts with a fresh context and is told what was returned last round,
   # what the builder says it did about it, and what this round reads. The first two arrive
   # as this run's inputs, from the result of the build run that ended before it.
   - id: review
     include: review
-    depends_on: [base, scope, policies]
+    depends_on: [base, scope, policies, planned]
     when: "$scope.output.review == 'run'"
     with:
       item: $INPUTS.item
@@ -194,10 +224,11 @@ nodes:
       builder_reply: $INPUTS.builder_reply
       description: $INPUTS.description
       scope: $scope.output.text
+      not_doing: $planned.output.not_doing
 
   - id: tests
     include: tests
-    depends_on: [base, scope, policies]
+    depends_on: [base, scope, policies, planned]
     when: "$scope.output.tests == 'run'"
     with:
       item: $INPUTS.item
@@ -208,6 +239,7 @@ nodes:
       builder_reply: $INPUTS.builder_reply
       description: $INPUTS.description
       scope: $scope.output.text
+      proves: $planned.output.proves
 
   - id: product
     include: product
