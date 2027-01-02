@@ -118,7 +118,18 @@ nodes:
         stop: { type: string, description: 'Why it cannot be planned, and what has to happen first; or, when dropped, the decision that ended the item. Empty otherwise.' }
         notes: { type: string, description: 'Anything worth saying that has no field here: caveats, doubts, things noticed.' }
         for_next: { type: string, description: 'Anything the engineer who builds this needs from you that has no field here. Write it to them.' }
-      required: [outcome, options, recommend, why, plan, proves, reaches, carried_by, owners, disappears, not_doing, stop, notes, for_next]
+        noticed:
+          type: array
+          description: 'Problems beside the item found while planning it, each once: a defect, gap or risk elsewhere in the project that this item does not ask to fix. Filed as follow-up work once the change lands. Empty when there are none.'
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              what: { type: string }
+              where: { type: string }
+              reported_by: { type: array, items: { type: string }, description: 'plan-reviewer-a, plan-reviewer-b, planner: who noticed it.' }
+            required: [what, where, reported_by]
+      required: [outcome, options, recommend, why, plan, proves, reaches, carried_by, owners, disappears, not_doing, stop, notes, for_next, noticed]
 
   # How deep planning goes. A plain item, or one an operator already answered on, is planned in
   # one pass by the plan node above. Any other gets a draft that two reviewers verify and improve,
@@ -218,7 +229,17 @@ nodes:
             shape: { type: string }
             why: { type: string }
           required: [would_build_differently, shape, why]
-      required: [verified, gaps, enhancements, alternative]
+        noticed:
+          type: array
+          description: 'Problems beside the item, not in the draft''s scope: a defect, gap or risk elsewhere that this item does not ask to fix. Empty when there are none.'
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              what: { type: string }
+              where: { type: string, description: 'The file and lines, or the command and its output.' }
+            required: [what, where]
+      required: [verified, gaps, enhancements, alternative, noticed]
 
   - id: review_b
     display: { label: Second reviewer checks the draft }

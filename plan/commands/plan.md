@@ -64,6 +64,8 @@ Say in `disappears` what the change removes or makes unnecessary: a branch, a gu
 
 Name in `not_doing` what the change leaves alone: the things next to the item a builder or a check would be tempted to fix in the same change, such as another path with the same gap, a case the item does not name, or a cleanup on the way. The builder leaves them, and a check reports them as noticed.
 
+A real problem you found outside the item while reading, one it does not ask to fix, goes in `noticed` with where it is and `reported_by: [planner]`. It is filed as new work once the change lands. Leave `noticed` empty when there is none.
+
 ## When a reviewed draft is in hand
 
 A draft plan of this item and two reviews of it may be below. Each reads `none` when there is none; when the draft is `none`, skip this section and plan the item yourself as above.
@@ -85,6 +87,8 @@ The draft was written from these instructions. The reviewers, working on other m
 The draft and the reviews are evidence, not a frame. Decide the approach yourself from the code: keep the draft's shape only when it is the best one, take a reviewer's alternative or your own when it is better, and rewrite the plan from scratch when that is what it takes. Use what the reviewers verified, with its evidence, instead of reading it again; check yourself what they left unverified, where they disagree, and anything your approach depends on. A finding without evidence is an opinion. Restraint still holds: the smallest shape that does everything the item asks, and nothing it did not ask for, however good a suggestion is.
 
 Say in `notes` what you kept from the draft, what you took from each review on what evidence, and what you rejected and why.
+
+Carry what each review lists in `noticed` into your own `noticed`, each once, with `reported_by` naming the review it came from (`plan-reviewer-a`, `plan-reviewer-b`, or both). Drop one only when it is inside the item after all: then it belongs in the plan.
 
 When the draft ended `ask` or `stop` and there are no reviews, it found a decision or a blocker before review: check it, and end the same way when it holds.
 
